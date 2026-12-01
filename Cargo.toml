@@ -1,0 +1,20 @@
+[package]
+name = "xmas-tree"
+version = "0.1.0"
+edition = "2024"
+description = "Native Rust 3D terminal Christmas tree with 17,500+ points, Z-buffer, 24-bit TrueColor, snow, themes, and live shell/MOTD banner"
+license = "MIT"
+repository = "https://github.com/KroderDev/xmas-tree"
+homepage = "https://github.com/KroderDev/xmas-tree"
+readme = "README.md"
+keywords = ["christmas", "terminal", "3d", "truecolor", "motd"]
+categories = ["command-line-utilities", "visualization"]
+
+[dependencies]
+libc = "0.2"
+
+[profile.release]
+opt-level = 3
+lto = "thin"
+codegen-units = 1
+strip = true
