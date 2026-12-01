@@ -1,5 +1,9 @@
 # xmas-tree
 
+<p align="center">
+  <img src="assets/demo.gif" alt="xmas-tree live 3D terminal greeting on Debian 13 (trixie)" width="840" />
+</p>
+
 Árbol navideño tridimensional nativo de terminal escrito en **Rust**, optimizado hasta **60 FPS** con **TrueColor ANSI de 24 bits**, diseñado para integrarse junto al mensaje de bienvenida de un servidor Linux o una terminal moderna estilo **CachyOS**.
 
 > Native Rust 3D terminal Christmas tree (`17,500+` points, Z-buffer, 24-bit TrueColor, animated 3D snow, 3 themes, up to 60 FPS, automatic `es`/`en` i18n, and live non-blocking shell banner mode).
