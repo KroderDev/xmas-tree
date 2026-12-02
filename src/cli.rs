@@ -11,6 +11,8 @@ pub const DEFAULT_FPS: u32 = 60;
 pub enum WelcomeSource {
     /// Native fast Linux / CachyOS / server system-info panel
     SystemInfo,
+    /// Use the existing Fastfetch panel without its logo, or fall back to system info
+    Fastfetch { config: Option<String> },
     /// Display contents of a MOTD file (e.g. /etc/motd)
     MotdFile(String),
     /// Run a command once (e.g. "fastfetch --logo none") and show its output alongside the tree
@@ -270,6 +272,15 @@ impl Config {
                 "--motd-file" => {
                     let path = take_val("--motd-file")?;
                     cfg.welcome_source = WelcomeSource::MotdFile(path);
+                }
+                "--fastfetch" => {
+                    if !matches!(cfg.welcome_source, WelcomeSource::Fastfetch { .. }) {
+                        cfg.welcome_source = WelcomeSource::Fastfetch { config: None };
+                    }
+                }
+                "--fastfetch-config" => {
+                    let path = take_val("--fastfetch-config")?;
+                    cfg.welcome_source = WelcomeSource::Fastfetch { config: Some(path) };
                 }
                 "--cmd" => {
                     let cmd = take_val("--cmd")?;

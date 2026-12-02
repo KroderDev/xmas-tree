@@ -23,6 +23,7 @@
   - `halfblock` (por defecto): subpíxeles cuadrados `1×2` (`▀`/`▄`/`█`) con color 24-bit independiente por subpíxel.
   - `braille`: ultra-definición `2×4` (`⠀`..`⣿`) con fondo 100% transparente.
 - **Modo banner vivo persistente (`--banner`):** sigue animando el árbol 3D mientras escribes y ejecutas comandos justo debajo en tu shell real; acompaña el scroll natural hacia el historial, se detiene automáticamente al salir de pantalla o con `clear`, y se pausa al abrir `vim`/`htop`/`less`.
+- **Integración con Fastfetch (`--fastfetch`):** sustituye el logo de Fastfetch por el árbol animado y conserva los módulos y colores de tu configuración.
 - **Idioma automático según el usuario:** detecta `LC_ALL`, `LANGUAGE`, `LC_MESSAGES` y `LANG` (español `es`, con fallback automático a inglés `en`). Configurable con `-l` / `--lang <auto|es|en>` o en vivo con `l`.
 - **Privacidad por defecto:** la dirección IP está oculta por defecto y solo se consulta/muestra si pasas `--show-ip`.
 - **Adaptación en vivo al tamaño de la terminal:** responde a `SIGWINCH`, oculta/reajusta el panel lateral en terminales estrechas y funciona tanto **inline** como en **pantalla completa** (`-f`).
@@ -68,9 +69,10 @@ xmas-tree --theme frost --render braille --fps 60 --stats
 # Pantalla completa a 60 FPS
 xmas-tree --fullscreen --theme neon --fps 60
 
-# Integrar con fastfetch o /etc/motd
-fastfetch --logo none --pipe false | xmas-tree --stdin --exit-on-key
-xmas-tree --cmd "fastfetch --logo none" --theme frost --duration 5
+# Mostrar Fastfetch junto al árbol animado durante 5 segundos
+xmas-tree --fastfetch --theme frost --duration 5 --exit-on-key
+
+# Mostrar un archivo MOTD en el panel de xmas-tree
 xmas-tree --motd-file /etc/motd --theme classic
 
 # Un solo fotograma estático (ideal para scripts no interactivos /etc/update-motd.d)
@@ -78,6 +80,22 @@ xmas-tree --once --theme classic
 ```
 
 ## Integración en CachyOS y servidores Linux
+
+### Banner animado con Fastfetch
+
+`xmas-tree` ejecuta Fastfetch una vez con su logo desactivado: el árbol sigue animándose a la izquierda del panel de Fastfetch mientras usas tu shell debajo. Lee tu configuración habitual de Fastfetch y ajusta la altura del banner para mostrar el panel en el espacio disponible. Si Fastfetch no está instalado o falla, se muestra el panel nativo.
+
+```bash
+xmas-tree --banner --fastfetch --theme frost --fps 24
+```
+
+Para usar otra configuración, `--fastfetch-config` también activa el panel de Fastfetch:
+
+```bash
+xmas-tree --banner --fastfetch-config "$HOME/.config/fastfetch/navidad.jsonc" --fps 24
+```
+
+Si ya lanzas Fastfetch al abrir tu shell, reemplaza esa llamada por el bloque de Bash o Fish de abajo y añade `--fastfetch` al comando `xmas-tree` para evitar un saludo duplicado.
 
 ### Modo banner vivo al abrir terminal (Bash — `~/.bashrc`)
 

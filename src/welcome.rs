@@ -31,6 +31,7 @@ pub struct SystemSnapshot {
 
 pub enum WelcomeContent {
     System(SystemSnapshot),
+    Fastfetch(Vec<String>),
     CustomLines(Vec<String>),
     None,
 }
@@ -39,6 +40,10 @@ impl WelcomeContent {
     pub fn load(source: &WelcomeSource, lang: Lang, show_ip: bool) -> Self {
         match source {
             WelcomeSource::SystemInfo => Self::System(SystemSnapshot::collect(show_ip)),
+            WelcomeSource::Fastfetch { config } => match run_fastfetch(config.as_deref()) {
+                Some(lines) => Self::Fastfetch(lines),
+                None => Self::System(SystemSnapshot::collect(show_ip)),
+            },
             WelcomeSource::MotdFile(path) => match fs::read_to_string(path) {
                 Ok(text) => Self::CustomLines(split_lines_preserving_empty(&text)),
                 Err(err) => Self::CustomLines(vec![
@@ -89,6 +94,13 @@ impl WelcomeContent {
         matches!(self, Self::None)
     }
 
+    pub fn fastfetch_rows(&self) -> Option<usize> {
+        match self {
+            Self::Fastfetch(lines) => Some(lines.len()),
+            _ => None,
+        }
+    }
+
     /// Produces the formatted TrueColor ANSI lines ready to sit cleanly beside the 3D tree.
     pub fn render_lines(
         &self,
@@ -104,7 +116,7 @@ impl WelcomeContent {
         }
         match self {
             Self::None => Vec::new(),
-            Self::CustomLines(raw) => {
+            Self::CustomLines(raw) | Self::Fastfetch(raw) => {
                 let mut out = Vec::with_capacity(max_rows);
                 if let Some(title) = custom_title {
                     out.push(styled_bold_line(title, theme.ui_title, width));
@@ -129,6 +141,24 @@ impl WelcomeContent {
             }
         }
     }
+}
+
+fn run_fastfetch(config: Option<&str>) -> Option<Vec<String>> {
+    // Keep the user's modules and colors, but leave the logo and terminal state to xmas-tree.
+    let mut cmd = Command::new("fastfetch");
+    cmd.args([
+        "--logo", "none", "--logo-type", "none", "--pipe", "false",
+        "--hide-cursor", "false", "--disable-linewrap", "false",
+    ]);
+    if let Some(path) = config {
+        cmd.arg("--config").arg(path);
+    }
+    let output = cmd.output().ok()?;
+    if !output.status.success() {
+        return None;
+    }
+    let lines = split_lines_preserving_empty(&String::from_utf8_lossy(&output.stdout));
+    lines.iter().any(|line| !line.trim().is_empty()).then_some(lines)
 }
 
 fn build_system_panel(

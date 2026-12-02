@@ -253,6 +253,12 @@ fn run(cfg: Config) -> io::Result<()> {
     let mut snow = SnowField::new(cfg.snow_flakes);
     let mut lang = cfg.lang;
     let mut welcome = WelcomeContent::load(&cfg.welcome_source, lang, cfg.show_ip);
+    let show_footer = cfg.show_footer && !static_only;
+    let height = cfg.height.or_else(|| {
+        welcome
+            .fastfetch_rows()
+            .map(|rows| rows.max(14) + usize::from(show_footer))
+    });
 
     let (mut term_cols, mut term_rows) = resolve_size(&cfg);
     let mut theme_id = cfg.theme;
@@ -267,9 +273,9 @@ fn run(cfg: Config) -> io::Result<()> {
         term_cols,
         term_rows,
         cfg.fullscreen,
-        cfg.height,
+        height,
         show_welcome,
-        cfg.show_footer && !static_only,
+        show_footer,
     );
 
     let mut renderer = Renderer::new(layout.tree_cols, layout.canvas_rows, render_mode);
@@ -389,7 +395,7 @@ fn run(cfg: Config) -> io::Result<()> {
                                 term_cols,
                                 term_rows,
                                 cfg.fullscreen,
-                                cfg.height,
+                                height,
                                 show_welcome,
                                 cfg.show_footer,
                             );
@@ -439,7 +445,7 @@ fn run(cfg: Config) -> io::Result<()> {
                 term_cols,
                 term_rows,
                 cfg.fullscreen,
-                cfg.height,
+                height,
                 show_welcome,
                 cfg.show_footer,
             );

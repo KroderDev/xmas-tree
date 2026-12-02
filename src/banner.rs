@@ -810,8 +810,9 @@ pub fn run_banner(cfg: Config) -> u8 {
     let initial_canvas_rows = if term_rows < 15 {
         0
     } else {
-        let auto_h = ((term_rows * 52) / 100)
-            .clamp(14, 18)
+        let auto_h = welcome
+            .fastfetch_rows()
+            .map_or_else(|| ((term_rows * 52) / 100).clamp(14, 18), |rows| rows.max(14))
             .min(term_rows.saturating_sub(3));
         cfg.height
             .map(|h| h.clamp(10, term_rows.saturating_sub(2).max(10)))
